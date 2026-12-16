@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a game with AI · homework kit</title>
+<meta name="description" content="A prompt and a step-by-step guide for making a small phone game with AI, from idea to a shareable link.">
+<meta property="og:title" content="Make a game with AI · homework kit">
+<meta property="og:description" content="Copy the prompt, answer its questions, play your game on your phone, share the link.">
+<style>
+  :root {
+    --bg: #1a0f0b; --card: #2a1b14; --card2: #352318; --line: #4a3326;
+    --text: #fcf3e4; --muted: #c4ab95; --orange: #f58a2e; --gold: #f7c33c; --cyan: #22d3e6; --purple: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; color: var(--text); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 700px at 100% 0%, #3a1c0e 0%, transparent 60%), radial-gradient(900px 600px at 0% 100%, #10262a 0%, transparent 55%), var(--bg);
+    background-attachment: fixed;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 56px; }
+  h1, h2 { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-weight: 900; line-height: 1.12; margin: 0; }
+  h1 { font-size: clamp(34px, 9vw, 54px); }
+  h1 .hl { color: var(--orange); }
+  h2 { font-size: 24px; margin: 44px 0 14px; }
+  h2 .n { color: var(--cyan); margin-right: 8px; }
+  p { margin: 0 0 12px; }
+  a { color: var(--cyan); }
+  .chip { display: inline-block; background: var(--cyan); color: #10181a; font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 12px; border-radius: 99px; margin-bottom: 16px; }
+  .lead { color: var(--muted); font-size: 18px; margin-top: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  ol.steps li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
+  .num { width: 36px; height: 36px; border-radius: 50%; background: var(--orange); color: #1a0f0b; font-weight: 900; display: grid; place-items: center; }
+  .steps b { display: block; }
+  .steps span { color: var(--muted); font-size: 15px; }
+  .promptbox { position: relative; }
+  pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); background: #120a07; border: 1px solid var(--line); border-radius: 14px; padding: 18px; max-height: 420px; overflow: auto; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0 0; }
+  button.copy { appearance: none; border: 0; border-radius: 12px; background: var(--orange); color: #1a0f0b; font: 800 17px system-ui, Arial, sans-serif; padding: 14px 22px; cursor: pointer; }
+  button.copy:active { transform: translateY(1px); }
+  .ok { color: var(--gold); font-weight: 700; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+  .q { font-weight: 800; }
+  .q::before { content: "?"; color: var(--gold); font-family: "Arial Black", Arial, sans-serif; margin-right: 10px; }
+  ul.tips { margin: 0; padding-left: 20px; }
+  ul.tips li { margin-bottom: 6px; }
+  .tool b { color: var(--gold); }
+  .note { border-color: #6b3a1c; background: #2e1a10; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="chip">AI Economics · homework kit</span>
+  <h1>Make a game<br>with <span class="hl">AI</span></h1>
+  <p class="lead">You do not need to know how to code. You need an idea, a free AI chat and an afternoon. The AI builds it; the idea, the decisions and the fun are yours.</p>
+
+  <h2><span class="n">1</span>The steps</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><div class="num">1</div><div><b>Pick one verb</b><span>jump, sort, dress, drive, stack, dodge… one action the player repeats.</span></div></li>
+      <li><div class="num">2</div><div><b>Write a one-sentence pitch</b><span>"A game where you … to … before …"</span></div></li>
+      <li><div class="num">3</div><div><b>Paste the prompt below</b><span>into Claude, Gemini or ChatGPT. Put your idea on its last line, then answer its questions.</span></div></li>
+      <li><div class="num">4</div><div><b>Play, fix, repeat</b><span>ask for one change at a time and test it on your phone after each one.</span></div></li>
+      <li><div class="num">5</div><div><b>Share the link</b><span>put it on itch.io and watch a friend play without helping them.</span></div></li>
+    </ol>
+  </div>
+
+  <h2><span class="n">2</span>The prompt</h2>
+  <p>Copy all of it. It makes the AI ask you design questions first, then build a game that runs on a phone.</p>
+  <div class="promptbox">
+<pre id="prompt">You are my game design mentor and a senior HTML5 game developer. I am a university student, not a programmer, so explain things simply. Together we will make a small, fun game that runs in a phone browser. Work in three phases and do not skip ahead.
+
+PHASE 1: DESIGN. Do not write any code yet.
+Ask me these questions ONE AT A TIME and wait for my answer each time. With each question, give 3 short example answers that I can pick from or ignore.
+1. Who is the player, and when do they play? (a 2-minute break, a bus ride...)
+2. The core verb: what does the player do again and again? (tap, swipe, drag, jump, sort, dress, aim...)
+3. The goal: how do you score, win or lose?
+4. The challenge: what makes it hard, and how does it get harder over time?
+5. The feedback: what should feel great? (sounds, particles, combos, screen shake)
+6. The twist: what makes it different from games that already exist?
+7. The look: style and colours. (Simple shapes and emoji are fine.)
+
+Then write a one-page Game Design Brief:
+- a one-sentence pitch
+- the core loop: action -> reward -> progress -> harder challenge
+- controls for touch AND for mouse/keyboard
+- the rules for scoring, winning and losing
+- the difficulty curve (the first 10 seconds must be easy)
+- the feedback list
+- what the player sees and does in the first 30 seconds
+Then tell me honestly the weakest part of my idea and suggest one fix. Ask me to approve or change the brief.
+
+PHASE 2: BUILD. Only after I approve the brief.
+Make the whole game as ONE HTML file, with the HTML, CSS and JavaScript inside it.
+- No external libraries and no image or sound files: draw with canvas, shapes or emoji, and make sounds with the Web Audio API.
+- It must work on a phone in portrait mode and on a laptop. Touch controls are big and easy. The page must not scroll or zoom while I play.
+- A start screen with the title and one line of "how to play", a game-over screen with the score and a "Play again" button, the best score saved with localStorage, and a mute button.
+- Juice: hit feedback, particles, a small screen shake and sound effects.
+- Smooth animation with requestAnimationFrame and delta time.
+- Put every tuning number (speeds, timings, points) in one CONFIG object at the top, with a comment on each.
+If you can run HTML in a live preview (an artifact, a canvas or a preview panel), show the game there.
+Give me the complete file, never shortened. Then tell me how to test it and suggest 3 ideas for the next version.
+
+PHASE 3: IMPROVE.
+When I report a bug or ask for a change, change only that and give me the complete updated file again. Keep a short changelog in a comment at the top of the file.
+
+Start with Phase 1, question 1.
+My starting idea (it may be empty): [WRITE YOUR IDEA HERE]</pre>
+  </div>
+  <div class="row"><button class="copy" id="copy" type="button">Copy the prompt</button><span id="copied" class="ok" aria-live="polite"></span></div>
+
+  <h2><span class="n">3</span>Which AI?</h2>
+  <div class="card tool">
+    <p>All three have free plans. Use the one you like; the prompt works in each.</p>
+    <ul class="tips">
+      <li><b>Claude</b> (claude.ai) shows the game running in a panel next to the chat.</li>
+      <li><b>Gemini</b> (gemini.google.com) and <b>ChatGPT</b> (chatgpt.com): open the code in Canvas and press Preview.</li>
+      <li>No preview? Save the code as <code>index.html</code> on a laptop and open it in your browser.</li>
+    </ul>
+  </div>
+
+  <h2><span class="n">4</span>Is my idea good?</h2>
+  <div class="grid2">
+    <div class="card q">Who is the player?</div>
+    <div class="card q">What do they do every 10 seconds?</div>
+    <div class="card q">Why do they come back tomorrow?</div>
+    <div class="card q">What is the twist?</div>
+  </div>
+  <p style="margin-top:12px" class="lead">If one of these has no answer yet, fix that before you ask for more features.</p>
+
+  <h2><span class="n">5</span>Share it on itch.io</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><div class="num">1</div><div><b>Make a free account</b><span>on itch.io, then choose "Upload new project".</span></div></li>
+      <li><div class="num">2</div><div><b>Kind of project: HTML</b><span>upload your <code>index.html</code> (or a .zip with <code>index.html</code> inside) and tick "This file will be played in the browser".</span></div></li>
+      <li><div class="num">3</div><div><b>Embed options</b><span>tick "Mobile friendly" and "Click to launch in fullscreen".</span></div></li>
+      <li><div class="num">4</div><div><b>Visibility: Public, then Save</b><span>open the link on your phone in a private window to check it plays without logging in.</span></div></li>
+      <li><div class="num">5</div><div><b>Submit</b><span>to the class jam on itch.io. Orçun Hoca shares the jam link and a Google Form as a backup.</span></div></li>
+    </ol>
+  </div>
+
+  <h2><span class="n">6</span>Tips</h2>
+  <div class="card note">
+    <ul class="tips">
+      <li>One change per message. Big wish lists break games.</li>
+      <li>When something breaks, describe what you did and what happened, or paste the error.</li>
+      <li>Keep a copy of every version that works.</li>
+      <li>Watch someone play without explaining anything. Where they get stuck is your next fix.</li>
+      <li>Be ready to explain your design choices: the AI is the tool, the game is yours.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Made by Fırat Sarıbaş (DeltaX Games) for the AI Economics course at TED University, December 2026.<br>
+    Our own game: <a href="https://store.steampowered.com/app/5357710/?utm_source=tedu&amp;utm_medium=homework-page&amp;utm_campaign=tedu-2026-12">Chaos Convoy on Steam</a>
+  </footer>
+</main>
+<script>
+  (function () {
+    var btn = document.getElementById("copy"), out = document.getElementById("copied");
+    var text = document.getElementById("prompt").textContent;
+    function done(ok) { out.textContent = ok ? "Copied. Now paste it into your AI chat." : "Select the text above and copy it by hand."; }
+    function fallback() {
+      var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", "");
+      t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(t); done(ok);
+    }
+    btn.addEventListener("click", function () {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+      else fallback();
+    });
+  })();
+</script>
+</body>
+</html>
