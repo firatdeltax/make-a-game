@@ -1,25 +1,108 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The class game · coming at the end of the talk</title>
-<style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center; color: #fcf3e4;
-    font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: radial-gradient(900px 600px at 100% 0%, #3a1c0e 0%, transparent 60%), radial-gradient(700px 500px at 0% 100%, #10262a 0%, transparent 55%), #1a0f0b; }
-  main { max-width: 520px; padding: 24px; }
-  h1 { font-family: "Arial Black", Arial, sans-serif; font-size: clamp(30px, 8vw, 44px); line-height: 1.15; margin: 0 0 14px; }
-  h1 span { color: #f58a2e; }
-  p { color: #c4ab95; margin: 0 0 18px; }
-  a { color: #22d3e6; font-weight: 700; }
-</style>
-</head>
-<body>
-<main>
-  <h1>The class game is <span>still being built</span></h1>
-  <p>It appears here at the end of the talk. Refresh this page then.</p>
-  <p><a href="../">Meanwhile: make your own game →</a></p>
-</main>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a0f0b">
+    <title>PIZZA DASH</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1a0f0b;
+        touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+        overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+      #unity-canvas { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh;
+        display: block; background: #1a0f0b; outline: none; touch-action: none; }
+      #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(ellipse at 50% 40%, #3a2418 0%, #1a0f0b 70%); color: #fcf3e4; z-index: 2;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .45s; }
+      #loader h1 { margin: 0 16px .35em; font-size: clamp(30px, 8vw, 72px); font-weight: 900; letter-spacing: .03em;
+        text-transform: uppercase; text-align: center; color: #f58a2e; text-shadow: 0 0 24px rgba(245,138,46,.45); }
+      #bar { width: min(72vw, 440px); height: 12px; border-radius: 6px; background: #3a2418; overflow: hidden;
+        box-shadow: inset 0 0 0 1px rgba(252,243,228,.08); }
+      #fill { height: 100%; width: 0; background: linear-gradient(90deg, #f58a2e, #22d3e6); transition: width .2s; }
+      #hint { margin-top: 16px; padding: 0 22px; font-size: 15px; color: #c4ab95; text-align: center; line-height: 1.4; }
+      #upd { display: none; position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+        padding: 10px 16px; border-radius: 22px; background: #22d3e6; color: #1a0f0b; font: 700 15px system-ui, sans-serif;
+        z-index: 3; box-shadow: 0 4px 18px rgba(0,0,0,.4); white-space: nowrap; }
+      #err { display: none; position: fixed; left: 12px; right: 12px; bottom: 12px; padding: 12px 14px; border-radius: 10px;
+        background: #e8443a; color: #fff; font: 14px system-ui, sans-serif; z-index: 3; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loader">
+      <h1>PIZZA DASH</h1>
+      <div id="bar"><div id="fill"></div></div>
+      <div id="hint">Loading&hellip; turn your phone sideways for the best view.</div>
+    </div>
+    <div id="err"></div>
+    <div id="upd">New version ready &middot; tap to reload</div>
+    <script>
+      var canvas = document.getElementById("unity-canvas");
+      var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+      function showBanner(msg, type) {
+        if (type === "error") { var e = document.getElementById("err"); e.textContent = msg; e.style.display = "block"; }
+        else { console.log(msg); }
+      }
+      var buildUrl = "Build";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/d1cb496bc673424f61f3ad594be1961a.data.unityweb",
+        frameworkUrl: buildUrl + "/213c5d4370dfda6dbc32b516c0ffe562.framework.js.unityweb",
+        codeUrl: buildUrl + "/fdeca7b64afd8353df78c2001c251572.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DeltaX Games",
+        productName: "PIZZA DASH",
+        productVersion: "0.1.0",
+        showBanner: showBanner,
+        // Phones: cap the render resolution so mid-range phones keep 60 fps.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2)
+      };
+      // Android: the first tap goes full screen (hides the address bar). iOS Safari has no canvas full screen.
+      function goFullscreen() {
+        var d = document.documentElement;
+        if (isMobile && document.fullscreenEnabled && !document.fullscreenElement && d.requestFullscreen) {
+          d.requestFullscreen({ navigationUI: "hide" }).catch(function () {});
+        }
+      }
+      canvas.addEventListener("touchend", goFullscreen, { once: true });
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+      var script = document.createElement("script");
+      script.src = buildUrl + "/c5c0f0d09fdaaaa9a47e2b85429f3d83.loader.js";
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (p) {
+          document.getElementById("fill").style.width = (100 * p) + "%";
+        }).then(function (instance) {
+          window.unityInstance = instance;
+          var l = document.getElementById("loader");
+          l.style.opacity = 0;
+          setTimeout(function () { l.remove(); }, 500);
+        }).catch(function (message) {
+          showBanner("Could not start the game: " + message, "error");
+        });
+      };
+      script.onerror = function () { showBanner("Could not load the game files. Refresh the page.", "error"); };
+      document.body.appendChild(script);
+
+      // A live class re-publishes while phones are playing: watch version.txt and offer a reload.
+      var liveVersion = null;
+      function checkVersion() {
+        fetch("version.txt?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.text() : null; })
+          .then(function (v) {
+            if (!v) return; v = v.trim();
+            if (liveVersion === null) liveVersion = v;
+            else if (v !== liveVersion) document.getElementById("upd").style.display = "block";
+          }).catch(function () {});
+      }
+      document.getElementById("upd").addEventListener("click", function () {
+        location.replace(location.pathname + "?v=" + Date.now());
+      });
+      checkVersion();
+      setInterval(checkVersion, 20000);
+    </script>
+  </body>
 </html>
