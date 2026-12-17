@@ -49,6 +49,18 @@
   ul.tips li { margin-bottom: 6px; }
   .tool b { color: var(--gold); }
   .note { border-color: #6b3a1c; background: #2e1a10; }
+  .btn2 { appearance: none; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); color: var(--text); font: 700 15px system-ui, Arial, sans-serif; padding: 12px 16px; cursor: pointer; }
+  #code { display: block; width: 100%; height: 96px; margin-top: 12px; background: #120a07; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: 16px ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+  #playmsg { margin: 0; }
+  #playmsg:not(:empty) { margin-top: 12px; }
+  h2[id] { scroll-margin-top: 12px; }
+  #stage { position: fixed; inset: 0; z-index: 10; background: #000; display: flex; flex-direction: column; }
+  #stage[hidden], #err[hidden] { display: none; }
+  #stage iframe { order: 2; flex: 1; width: 100%; border: 0; background: #fff; }
+  #stagebar { order: 1; padding: 6px; background: var(--bg); }
+  #stagebar button { padding: 8px 14px; }
+  #err { order: 3; display: flex; gap: 10px; align-items: center; padding: 8px; background: #7a1d14; color: #fff; font-size: 13px; }
+  #err span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   footer { margin-top: 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
 </head>
@@ -64,7 +76,7 @@
       <li><div class="num">1</div><div><b>Pick one verb</b><span>jump, sort, dress, drive, stack, dodge… one action the player repeats.</span></div></li>
       <li><div class="num">2</div><div><b>Write a one-sentence pitch</b><span>"A game where you … to … before …"</span></div></li>
       <li><div class="num">3</div><div><b>Paste the prompt below</b><span>into Claude, Gemini or ChatGPT. Put your idea on its last line, then answer its questions.</span></div></li>
-      <li><div class="num">4</div><div><b>Play, fix, repeat</b><span>ask for one change at a time and test it on your phone after each one.</span></div></li>
+      <li><div class="num">4</div><div><b>Play, fix, repeat</b><span>copy the code and tap <a href="#play">Play your game</a>. Then ask for one change at a time and play it after each one.</span></div></li>
       <li><div class="num">5</div><div><b>Share the link</b><span>put it on itch.io and watch a friend play without helping them.</span></div></li>
     </ol>
   </div>
@@ -76,7 +88,7 @@
 
 PHASE 1: DESIGN. Do not write any code yet.
 Ask me these questions ONE AT A TIME and wait for my answer each time. With each question, give 3 short example answers that I can pick from or ignore. If I say "I don't know", pick a good option for me and tell me why in one sentence.
-1. 2D or 3D, and which camera? (side view, top-down, third person behind the player, first person, or a fixed angle). 2D is the fastest and safest; 3D gives more wow with simple shapes. Recommend the easiest camera for my idea on a phone.
+1. 2D or 3D, and which camera? (side view, top-down, third person behind the player, first person, or a fixed angle). 2D is the fastest and safest; 3D gives more wow with simple shapes. Recommend the easiest camera for my idea on a phone. If my idea already says 3D, third person, first person or low-poly, I want real 3D: do not move me to 2D.
 2. Who is the player, and when do they play? (a 2-minute break, a bus ride...)
 3. The core verb: what does the player do again and again? (jump, dodge, drive, throw, stack, sort, aim...)
 4. The goal: how do you score, win or lose?
@@ -109,19 +121,23 @@ Then tell me honestly the weakest part of my idea and suggest one fix. Ask me to
 
 PHASE 2: BUILD. Only after I approve the brief.
 Make the whole game as ONE HTML file, with the HTML, CSS and JavaScript inside it.
+- Build what we agreed in the brief. If we said 3D, make real 3D with three.js: never fake it with 2D drawing, and never switch to 2D without asking me first.
 - 2D: draw on a canvas with shapes or emoji. No libraries.
 - 3D: use three.js version 0.170.0 and nothing else (no add-ons, no other libraries), loaded with exactly this import map:
   &lt;script type="importmap"&gt;{"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.170.0/three.module.min.js"}}&lt;/script&gt;
   and then: &lt;script type="module"&gt; import * as THREE from "three"; ... &lt;/script&gt;
   Build everything from simple shapes (boxes, spheres, cylinders, cones) with flat colours (the player is a small character made of a few shapes, with eyes so it is clear which way it faces), a hemisphere light plus one directional light, and fog. Write the camera, the controls and the collisions yourself (spheres and boxes). Pixel ratio at most 2, no post-processing, at most one light that casts shadows.
-- Sounds: generate them with the Web Audio API. Add a mute button.
+- Sounds: generate them with the Web Audio API, and start them on my first tap or click (iPhones stay silent otherwise). Add a mute button.
 - It must work on a phone and on a laptop. On a phone: big touch buttons and an on-screen joystick for moving; first person looks around by dragging. On a laptop: keyboard and mouse (first person: click to lock the mouse; if the browser does not allow the lock, look by dragging). 3D games are best played sideways; 2D games may be portrait. The page must not scroll or zoom while I play.
 - A start screen with the title and one line of "how to play", a game-over screen with the score and a "Play again" button, and the best score saved with localStorage. Wrap every localStorage read and write in try/catch: preview panels often block storage, and the game must still run there (it then just forgets the best score).
 - Juice: hit feedback, particles, a small screen shake and sound effects.
 - Smooth animation with requestAnimationFrame and delta time (capped, so a pause does not break the game).
 - Put every tuning number (speeds, timings, points) in one CONFIG object at the top, with a comment on each.
 If you can run HTML in a live preview (an artifact, a canvas or a preview panel), show the game there.
-Give me the complete file, never shortened. If it is too long for one message, tell me, and send it in numbered parts that I paste one after another into one file. Then tell me how to test it and suggest 3 ideas for the next version.
+Give me the complete file, never shortened, in one code block so I can copy it with one tap (not as a file to download). If it is too long for one message, tell me, and send it in numbered parts that I paste one after another.
+I may be on my phone, so never tell me to save a file or to open Chrome to try the game. Every time you give me code, write this line right under it:
+▶ Play it: copy the code, then tap https://firatdeltax.github.io/make-a-game/#play
+Then suggest 3 ideas for the next version.
 
 PHASE 3: IMPROVE.
 When I report a bug or ask for a change, change only that and give me the complete updated file again (or update it in the preview panel). If my report is unclear, ask me one short question, or tell me exactly what to copy back to you (for example the red error text). If a change would break the limits above, say so and offer the closest thing that works. Keep a short changelog in a comment at the top of the file.
@@ -131,17 +147,33 @@ My starting idea (it may be empty): [WRITE YOUR IDEA HERE]</pre>
   </div>
   <div class="row"><button class="copy" id="copy" type="button">Copy the prompt</button><span id="copied" class="ok" aria-live="polite"></span></div>
 
-  <h2><span class="n">3</span>Which AI?</h2>
+  <h2 id="play"><span class="n">3</span>Play your game</h2>
+  <div class="card">
+    <p>Did your AI give you code? Tap <b>Copy</b> on the code, come back here and tap the orange button. Works on a phone and on a laptop, nothing to install.</p>
+    <div class="row">
+      <button class="copy" id="pasteplay" type="button">▶ Paste and play</button>
+      <label class="btn2">Open a file<input id="file" type="file" accept=".html,.htm,.txt,text/html" hidden></label>
+    </div>
+    <textarea id="code" placeholder="…or paste the code here" aria-label="Your game's code" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>
+    <div class="row">
+      <button class="btn2" id="playbox" type="button">Play what is in the box</button>
+      <button class="btn2" id="save" type="button">Save as index.html (for itch.io)</button>
+    </div>
+    <p id="playmsg" class="ok" aria-live="polite"></p>
+  </div>
+
+  <h2><span class="n">4</span>Which AI?</h2>
   <div class="card tool">
     <p>All three have free plans. Use the one you like; the prompt works in each.</p>
     <ul class="tips">
       <li><b>Claude</b> (claude.ai) shows the game running in a panel next to the chat.</li>
-      <li><b>Gemini</b> (gemini.google.com) and <b>ChatGPT</b> (chatgpt.com): open the code in Canvas and press Preview.</li>
-      <li>No preview? Save the code as <code>index.html</code> on a laptop and open it in your browser.</li>
+      <li><b>Gemini</b> (gemini.google.com): open the code in Canvas and press Preview.</li>
+      <li><b>ChatGPT</b> (chatgpt.com) often just gives you the code, especially in the phone app. That is fine.</li>
+      <li>No preview? Copy the code and tap <a href="#play">Play your game</a>.</li>
     </ul>
   </div>
 
-  <h2><span class="n">4</span>Is my idea good?</h2>
+  <h2><span class="n">5</span>Is my idea good?</h2>
   <div class="grid2">
     <div class="card q">Who is the player?</div>
     <div class="card q">What do they do every 10 seconds?</div>
@@ -150,18 +182,18 @@ My starting idea (it may be empty): [WRITE YOUR IDEA HERE]</pre>
   </div>
   <p style="margin-top:12px" class="lead">If one of these has no answer yet, fix that before you ask for more features.</p>
 
-  <h2><span class="n">5</span>Share it on itch.io</h2>
+  <h2><span class="n">6</span>Share it on itch.io</h2>
   <div class="card">
     <ol class="steps">
       <li><div class="num">1</div><div><b>Make a free account</b><span>on itch.io, then choose "Upload new project".</span></div></li>
-      <li><div class="num">2</div><div><b>Kind of project: HTML</b><span>upload your <code>index.html</code> (or a .zip with <code>index.html</code> inside) and tick "This file will be played in the browser".</span></div></li>
+      <li><div class="num">2</div><div><b>Kind of project: HTML</b><span>upload your <code>index.html</code> (or a .zip with <code>index.html</code> inside) and tick "This file will be played in the browser". No file yet? <a href="#play">Play your game</a> has a "Save as index.html" button.</span></div></li>
       <li><div class="num">3</div><div><b>Embed options</b><span>tick "Mobile friendly" (choose Landscape for a 3D game) and "Click to launch in fullscreen".</span></div></li>
       <li><div class="num">4</div><div><b>Visibility: Public, then Save</b><span>open the link on your phone in a private window to check it plays without logging in.</span></div></li>
       <li><div class="num">5</div><div><b>Submit</b><span>to the class jam on itch.io. Orçun Hoca shares the jam link and a Google Form as a backup.</span></div></li>
     </ol>
   </div>
 
-  <h2><span class="n">6</span>Tips</h2>
+  <h2><span class="n">7</span>Tips</h2>
   <div class="card note">
     <ul class="tips">
       <li>One change per message. Big wish lists break games.</li>
@@ -177,6 +209,85 @@ My starting idea (it may be empty): [WRITE YOUR IDEA HERE]</pre>
     Our own game: <a href="https://store.steampowered.com/app/5357710/?utm_source=tedu&amp;utm_medium=homework-page&amp;utm_campaign=tedu-2026-12">Chaos Convoy on Steam</a>
   </footer>
 </main>
+<div id="stage" hidden>
+  <div id="stagebar"><button class="btn2" id="back" type="button">✕ Back</button></div>
+  <div id="err" hidden><span id="errtext"></span><button class="btn2" id="errcopy" type="button">Copy for the AI</button></div>
+</div>
+<script>
+  (function () {
+    function $(id) { return document.getElementById(id); }
+    var box = $("code"), msg = $("playmsg"), stage = $("stage"), frame = null;
+    // Runs inside the game: reports crashes to this page and gives the game a storage that works in a sandbox.
+    var helper = '<script>(function(){function say(m){parent.postMessage({gameError:String(m)},"*")}'
+      + 'addEventListener("error",function(e){if(e.message)say(e.message+(e.lineno?" (line "+e.lineno+")":""))});'
+      + 'addEventListener("unhandledrejection",function(e){say(e.reason&&e.reason.message||e.reason)});'
+      + 'try{localStorage.length}catch(x){var m={};try{Object.defineProperty(window,"localStorage",{configurable:true,value:{'
+      + 'getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},'
+      + 'removeItem:function(k){delete m[k]},clear:function(){m={}}}})}catch(y){}}'
+      + '})();<\/script>';
+    function extract(t) {
+      t = (t || "").trim();
+      if (/You are my game design mentor/.test(t)) throw "That is the prompt. Go to your AI chat and copy the code of your game first.";
+      var blocks = [];
+      t.replace(/```[a-z]*[ \t]*\r?\n([\s\S]*?)```/gi, function (_, c) { blocks.push(c); });
+      if (blocks.length) t = blocks.join("\n");
+      var start = t.search(/<!doctype html|<html[\s>]/i);
+      if (start < 0) throw "I don't see a game in there. In your AI chat, tap Copy on the code, then come back.";
+      var end = t.toLowerCase().lastIndexOf("</html>");
+      if (end < start) throw "The code looks cut off. Tell your AI: send the complete file again.";
+      return t.slice(start, end + 7);
+    }
+    function stop() {
+      if (frame) { frame.remove(); frame = null; }
+      stage.hidden = true; $("err").hidden = true; $("errcopy").textContent = "Copy for the AI";
+      document.body.style.overflow = "";
+    }
+    function play(html) {
+      stop();
+      var m = html.match(/<head(\s[^>]*)?>/i) || html.match(/<html(\s[^>]*)?>/i) || html.match(/<!doctype[^>]*>/i);
+      var at = m ? m.index + m[0].length : 0;
+      frame = document.createElement("iframe");
+      // No allow-same-origin: pasted code cannot touch this page.
+      frame.setAttribute("sandbox", "allow-scripts allow-pointer-lock");
+      frame.setAttribute("allow", "autoplay; fullscreen");
+      frame.srcdoc = html.slice(0, at) + helper + html.slice(at);
+      stage.appendChild(frame); stage.hidden = false;
+      document.body.style.overflow = "hidden"; frame.focus();
+    }
+    function run(t) {
+      msg.textContent = "";
+      try { play(extract(t)); } catch (e) { msg.textContent = String(e); }
+    }
+    function manual() { box.focus(); msg.textContent = "Press and hold in the box, choose Paste, then tap Play what is in the box."; }
+    $("pasteplay").addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.readText)
+        navigator.clipboard.readText().then(function (t) { if (t) box.value = t; run(box.value); }, manual);
+      else manual();
+    });
+    $("playbox").addEventListener("click", function () { run(box.value); });
+    $("file").addEventListener("change", function () {
+      var f = this.files[0]; this.value = "";
+      if (f) f.text().then(function (t) { box.value = t; run(t); });
+    });
+    $("save").addEventListener("click", function () {
+      var html;
+      try { html = extract(box.value); } catch (e) { msg.textContent = box.value.trim() ? String(e) : "Paste your game into the box first."; return; }
+      var a = document.createElement("a"), url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      a.href = url; a.download = "index.html"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    });
+    $("back").addEventListener("click", stop);
+    addEventListener("message", function (e) {
+      if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.gameError) return;
+      $("errtext").textContent = e.data.gameError; $("err").hidden = false;
+    });
+    $("errcopy").addEventListener("click", function () {
+      var b = this;
+      navigator.clipboard.writeText("My game shows this error. Fix it and give me the complete file again: " + $("errtext").textContent)
+        .then(function () { b.textContent = "Copied. Paste it to your AI"; });
+    });
+  })();
+</script>
 <script>
   (function () {
     var btn = document.getElementById("copy"), out = document.getElementById("copied");
