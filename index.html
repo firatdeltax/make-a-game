@@ -116,7 +116,7 @@ Make the whole game as ONE HTML file, with the HTML, CSS and JavaScript inside i
   Build everything from simple shapes (boxes, spheres, cylinders, cones) with flat colours (the player is a small character made of a few shapes, with eyes so it is clear which way it faces), a hemisphere light plus one directional light, and fog. Write the camera, the controls and the collisions yourself (spheres and boxes). Pixel ratio at most 2, no post-processing, at most one light that casts shadows.
 - Sounds: generate them with the Web Audio API. Add a mute button.
 - It must work on a phone and on a laptop. On a phone: big touch buttons and an on-screen joystick for moving; first person looks around by dragging. On a laptop: keyboard and mouse (first person: click to lock the mouse; if the browser does not allow the lock, look by dragging). 3D games are best played sideways; 2D games may be portrait. The page must not scroll or zoom while I play.
-- A start screen with the title and one line of "how to play", a game-over screen with the score and a "Play again" button, and the best score saved with localStorage.
+- A start screen with the title and one line of "how to play", a game-over screen with the score and a "Play again" button, and the best score saved with localStorage. Wrap every localStorage read and write in try/catch: preview panels often block storage, and the game must still run there (it then just forgets the best score).
 - Juice: hit feedback, particles, a small screen shake and sound effects.
 - Smooth animation with requestAnimationFrame and delta time (capped, so a pause does not break the game).
 - Put every tuning number (speeds, timings, points) in one CONFIG object at the top, with a comment on each.
