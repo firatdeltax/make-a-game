@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#1a0f0b">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <title>WICKED WOODS</title>
+    <title>STRIKER RUSH</title>
     <style>
       html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1a0f0b;
         touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
@@ -52,7 +52,7 @@
   <body>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
     <div id="loader">
-      <h1>WICKED WOODS</h1>
+      <h1>STRIKER RUSH</h1>
       <div id="bar"><div id="fill"></div></div>
       <div id="hint">Loading&hellip; turn your phone sideways for the best view.</div>
     </div>
@@ -80,12 +80,12 @@
       var buildUrl = "Build";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/33c07c6fb684a99ab0ded441a293e03c.data.unityweb",
-        frameworkUrl: buildUrl + "/0e1242abf50d20e2680b519375d334a4.framework.js.unityweb",
-        codeUrl: buildUrl + "/93371b2013149c854e9f3612502fbd16.wasm.unityweb",
+        dataUrl: buildUrl + "/f35bc2594a8b4829be1b320c8d043543.data.unityweb",
+        frameworkUrl: buildUrl + "/c9adbac5ce071d0f4efcad8cbdbce609.framework.js.unityweb",
+        codeUrl: buildUrl + "/db3d275d6a99fae83c295485fa8fcfdc.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DeltaX Games",
-        productName: "WICKED WOODS",
+        productName: "STRIKER RUSH",
         productVersion: "0.1.0",
         showBanner: showBanner,
         // Phones: cap the render resolution so mid-range phones keep 60 fps.
@@ -132,7 +132,7 @@
       window.showFullscreenTip = function () { tip.style.display = "flex"; };
       document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
       var script = document.createElement("script");
-      script.src = buildUrl + "/d0b5889e0930f8ddb75f29962da70b07.loader.js";
+      script.src = buildUrl + "/f3d927994e6e6c217b5c567e1770ef97.loader.js";
       script.onload = function () {
         createUnityInstance(canvas, config, function (p) {
           document.getElementById("fill").style.width = (100 * p) + "%";
