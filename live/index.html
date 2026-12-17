@@ -6,14 +6,33 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Class Game">
     <meta name="theme-color" content="#1a0f0b">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <title>WICKED WOODS</title>
     <style>
       html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1a0f0b;
         touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
         overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
-      #unity-canvas { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh;
+      #unity-canvas, #overlay { position: fixed; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
+        top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); }
+      #unity-canvas { width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+        height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
         display: block; background: #1a0f0b; outline: none; touch-action: none; }
+      #overlay { pointer-events: none; z-index: 3; }
+      #fs { display: none; position: absolute; right: 10px; top: 60px; width: 42px; height: 42px; padding: 0; border: 0;
+        border-radius: 12px; background: rgba(13,8,5,.66); box-shadow: inset 0 0 0 1.5px rgba(252,243,228,.22);
+        pointer-events: auto; touch-action: manipulation; }
+      #fs svg { width: 24px; height: 24px; display: block; margin: auto; }
+      #tip { display: none; position: fixed; inset: 0; z-index: 4; align-items: center; justify-content: center;
+        background: rgba(13,8,5,.72); font: 16px/1.45 system-ui, -apple-system, sans-serif; color: #fcf3e4; }
+      #tip > div { max-width: 340px; margin: 16px; padding: 18px 20px; border-radius: 16px; background: #2a1810;
+        box-shadow: inset 0 0 0 1.5px rgba(252,243,228,.2), 0 10px 30px rgba(0,0,0,.5); }
+      #tip b.h { display: block; font-size: 20px; color: #f58a2e; margin-bottom: 6px; }
+      #tip ol { margin: 6px 0 10px; padding-left: 22px; } #tip li { margin: 3px 0; }
+      #tip button { width: 100%; padding: 11px; border: 0; border-radius: 22px; background: #22d3e6; color: #1a0f0b;
+        font: 700 16px system-ui, sans-serif; }
       #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
         background: radial-gradient(ellipse at 50% 40%, #3a2418 0%, #1a0f0b 70%); color: #fcf3e4; z-index: 2;
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .45s; }
@@ -37,6 +56,17 @@
       <div id="bar"><div id="fill"></div></div>
       <div id="hint">Loading&hellip; turn your phone sideways for the best view.</div>
     </div>
+    <div id="overlay"><button id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="#fcf3e4"
+      stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div id="tip"><div>
+      <b class="h">Full screen on iPhone</b>
+      Safari keeps its bars in a web game. For full screen:
+      <ol><li>Tap <b>Share</b> (newer iPhones: <b>&middot;&middot;&middot;</b> first, then Share)</li>
+        <li>Tap <b>Add to Home Screen</b></li>
+        <li>Open <b>Class Game</b> from your home screen</li></ol>
+      Turn your phone sideways for the biggest view.
+      <p style="margin:12px 0 0"><button id="tipok">Got it</button></p>
+    </div></div>
     <div id="err"></div>
     <div id="upd">New version ready &middot; tap to reload</div>
     <script>
@@ -50,9 +80,9 @@
       var buildUrl = "Build";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/b0c64861c24b5ebcdaee27ae7bdcc7d1.data.unityweb",
+        dataUrl: buildUrl + "/33c07c6fb684a99ab0ded441a293e03c.data.unityweb",
         frameworkUrl: buildUrl + "/0e1242abf50d20e2680b519375d334a4.framework.js.unityweb",
-        codeUrl: buildUrl + "/3722356948c96221954968c2c979432f.wasm.unityweb",
+        codeUrl: buildUrl + "/93371b2013149c854e9f3612502fbd16.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DeltaX Games",
         productName: "WICKED WOODS",
@@ -61,22 +91,54 @@
         // Phones: cap the render resolution so mid-range phones keep 60 fps.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2)
       };
-      // Android: the first tap goes full screen (hides the address bar). iOS Safari has no canvas full screen.
-      function goFullscreen() {
-        var d = document.documentElement;
-        if (isMobile && document.fullscreenEnabled && !document.fullscreenElement && d.requestFullscreen) {
-          d.requestFullscreen({ navigationUI: "hide" }).catch(function () {});
-        }
+      // Full screen. Android and iPad: taps go full screen (and turn the game sideways) until it works once; after the
+      // player leaves it, a corner button brings it back. iPhone Safari has no full screen for web games: the button
+      // shows how to add the game to the home screen, which opens it with no browser bars.
+      var de = document.documentElement, fsBtn = document.getElementById("fs"), tip = document.getElementById("tip");
+      var fsReq = de.requestFullscreen || de.webkitRequestFullscreen;
+      var standalone = navigator.standalone === true ||
+        (window.matchMedia && matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches);
+      var fsOk = !!fsReq && (document.fullscreenEnabled || document.webkitFullscreenEnabled) !== false &&
+        !/iPhone|iPod/.test(navigator.userAgent);
+      var autoFs = isMobile && fsOk && !standalone;
+      function inFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+      function enterFs() {
+        if (!fsOk || inFs()) return;
+        try {
+          var p = fsReq.call(de, { navigationUI: "hide" });
+          var lock = function () {
+            try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {}); } catch (e) {}
+          };
+          if (p && p.then) p.then(lock).catch(function () {}); else lock();
+        } catch (e) {}
       }
-      canvas.addEventListener("touchend", goFullscreen, { once: true });
+      function placeFs() {
+        // Just under the hearts plate, which scales with the canvas (1280x720 reference, match 0.5).
+        var k = Math.sqrt(canvas.clientWidth * canvas.clientHeight / 921600);
+        fsBtn.style.top = Math.round(78 * k + 8) + "px";
+        fsBtn.style.display = isMobile && !standalone && !inFs() ? "block" : "none";
+      }
+      function onFsChange() { if (inFs()) autoFs = false; placeFs(); }
+      document.addEventListener("touchend", function () { if (autoFs) enterFs(); }, true);
+      document.addEventListener("click", function () { if (autoFs) enterFs(); }, true);
+      document.addEventListener("fullscreenchange", onFsChange);
+      document.addEventListener("webkitfullscreenchange", onFsChange);
+      window.addEventListener("resize", placeFs);
+      fsBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (fsOk) enterFs(); else tip.style.display = "flex";
+      });
+      tip.addEventListener("click", function () { tip.style.display = "none"; });
+      window.showFullscreenTip = function () { tip.style.display = "flex"; };
       document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
       var script = document.createElement("script");
-      script.src = buildUrl + "/c938425ade05e0e7ea3f18218d6b784f.loader.js";
+      script.src = buildUrl + "/d0b5889e0930f8ddb75f29962da70b07.loader.js";
       script.onload = function () {
         createUnityInstance(canvas, config, function (p) {
           document.getElementById("fill").style.width = (100 * p) + "%";
         }).then(function (instance) {
           window.unityInstance = instance;
+          placeFs();
           var l = document.getElementById("loader");
           l.style.opacity = 0;
           setTimeout(function () { l.remove(); }, 500);
